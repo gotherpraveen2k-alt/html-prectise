@@ -1,0 +1,213 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e8edf3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .calculator {
+            background: #222831;
+            padding: 20px;
+            border-radius: 20px;
+            width: 300px;
+            box-shadow: 0 8px 20px #0003;
+        }
+
+        h2 {
+            color: white;
+            text-align: center;
+        }
+
+        #display {
+            width: 100%;
+            height: 60px;
+            box-sizing: border-box;
+            font-size: 28px;
+            text-align: right;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #eeeeee;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            height: 55px;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #393e46;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .operator {
+            background: #ff9500;
+        }
+
+        .clear {
+            background: #e63946;
+        }
+
+        .equal {
+            background: #2a9d8f;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+        <h2>My Calculator</h2>
+
+        <input type="text" id="display" value="0" readonly>
+
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">AC</button>
+            <button onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="addOperator('%')">%</button>
+            <button class="operator" onclick="addOperator('/')">÷</button>
+
+            <button onclick="addNumber('7')">7</button>
+            <button onclick="addNumber('8')">8</button>
+            <button onclick="addNumber('9')">9</button>
+            <button class="operator" onclick="addOperator('*')">×</button>
+
+            <button onclick="addNumber('4')">4</button>
+            <button onclick="addNumber('5')">5</button>
+            <button onclick="addNumber('6')">6</button>
+            <button class="operator" onclick="addOperator('-')">−</button>
+
+            <button onclick="addNumber('1')">1</button>
+            <button onclick="addNumber('2')">2</button>
+            <button onclick="addNumber('3')">3</button>
+            <button class="operator" onclick="addOperator('+')">+</button>
+
+            <button onclick="addNumber('0')">0</button>
+            <button onclick="addDecimal()">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById("display");
+        let expression = "";
+        let justCalculated = false;
+
+        function updateDisplay() {
+            display.value = expression || "0";
+        }
+
+        function addNumber(number) {
+            if (justCalculated) {
+                expression = "";
+                justCalculated = false;
+            }
+
+            expression += number;
+            updateDisplay();
+        }
+
+        function addOperator(operator) {
+            if (!expression) {
+                if (operator === "-") {
+                    expression = "-";
+                    updateDisplay();
+                }
+                return;
+            }
+
+            justCalculated = false;
+
+            if (/[+\-*/%]$/.test(expression)) {
+                expression = expression.slice(0, -1);
+            }
+
+            expression += operator;
+            updateDisplay();
+        }
+
+        function addDecimal() {
+            if (justCalculated) {
+                expression = "";
+                justCalculated = false;
+            }
+
+            const currentNumber = expression.split(/[+\-*/%]/).pop();
+
+            if (!currentNumber.includes(".")) {
+                expression += currentNumber ? "." : "0.";
+                updateDisplay();
+            }
+        }
+
+        function clearDisplay() {
+            expression = "";
+            justCalculated = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            expression = expression.slice(0, -1);
+            justCalculated = false;
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (!expression || /[+\-*/%.]$/.test(expression)) {
+                display.value = "Error";
+                expression = "";
+                justCalculated = true;
+                return;
+            }
+
+            try {
+                if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+                    throw new Error("Invalid input");
+                }
+
+                const result = Function(
+                    '"use strict"; return (' + expression + ')'
+                )();
+
+                if (!Number.isFinite(result)) {
+                    throw new Error("Invalid result");
+                }
+
+                expression = String(
+                    Number(result.toPrecision(12))
+                );
+
+                display.value = expression;
+                justCalculated = true;
+
+            } catch (error) {
+                display.value = "Error";
+                expression = "";
+                justCalculated = true;
+            }
+        }
+    </script>
+
+</body>
+</html>
